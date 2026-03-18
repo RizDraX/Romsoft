@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Inscription</title>
+
+<style>
+body {
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #080F13, #080F13);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+.description {
+  text-align: center;
+  font-size: 14px;
+  color: #ccc;
+  margin-bottom: 15px;
+  line-height: 1.4;
+}
+.card {
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(15px);
+  padding: 30px;
+  width: 420px;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  animation: fadeIn 1s ease;
+}
+h2 {
+  text-align: center;
+  margin-bottom: 5px;
+}
+.counter {
+  text-align: center;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: #aaa;
+}
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #042E02, #17FF0A);
+  transition: width 0.6s ease;
+}
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+  background: rgba(255,255,255,0.08);
+  color: white;
+  transition: 0.3s;
+}
+input:focus { background: rgba(255,255,255,0.15); }
+label {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 10px;
+  font-size: 13px;
+  margin-top: 10px;
+  color: white;
+}
+input[type="checkbox"] { width: 16px; height: 16px; }
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 10px;
+  background: white;
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+button:hover { transform: scale(1.03); }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+.footer { text-align: center; margin-top: 15px; font-size: 12px; color: #888; }
+.success-box { text-align: center; animation: fadeIn 0.5s ease; }
+.checkmark {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 3px solid #4caf50;
+  position: relative;
+  margin: 0 auto 10px;
+  animation: pop 0.4s ease;
+}
+.checkmark::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 10px;
+  border-left: 3px solid #4caf50;
+  border-bottom: 3px solid #4caf50;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  transform-origin: center;
+  animation: draw 0.4s ease forwards;
+}
+.error { text-align: center; color: #ff4d4d; }
+@keyframes draw { from { width:0;height:0; } to { width:20px;height:10px; } }
+@keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes fadeIn { from {opacity:0;transform:translateY(20px);} to {opacity:1;transform:translateY(0);} }
+</style>
+</head>
+
+<body>
+<div class="card">
+<h2 id="formTitle">Chargement…</h2>
+<p class="description">Chargement…</p>
+
+<div class="counter">
+  <span id="count">0</span> / 25 places
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progress"></div>
+</div>
+
+<form id="form">
+<input type="text" placeholder="Nom" id="nom" required>
+<input type="text" placeholder="Prénom" id="prenom" required>
+<input type="email" placeholder="Email" id="email" required>
+<input type="tel" placeholder="Téléphone" id="telephone" required>
+<label><input type="checkbox" id="membre"> Membre</label>
+<label><input type="checkbox" id="reglement" required> Je reconnais avoir pris connaissance du règlement</label>
+<button type="submit" id="submitBtn">S'inscrire</button>
+</form>
+
+<div id="message"></div>
+<div class="footer">© Formulaire crée by RizDra</div>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwjyys20qiQpebhtxqslksEJghL8laXKm2RxLIiLfUqiWlRo55GGAwTj_efFUr7jjLOyQ/exec";
+let isSubmitting = false;
+
+// 🔢 Compteur et progress bar
+async function updateCounter() {
+  const res = await fetch(SCRIPT_URL);
+  const data = await res.json();
+  const count = data.count;
+  document.getElementById("count").innerText = count;
+  document.getElementById("progress").style.width = ((count/25)*100) + "%";
+  if(count>=25){
+    document.getElementById("form").style.display="none";
+    document.getElementById("message").innerHTML="<div class='error'>Complet ❌</div>";
+  }
+}
+updateCounter();
+
+// 🚀 Submit sécurisé
+document.getElementById("form").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  if(isSubmitting) return;
+  isSubmitting=true;
+  const button=document.getElementById("submitBtn");
+  button.disabled=true; button.innerText="Envoi...";
+  const message=document.getElementById("message");
+  const data={ nom:nom.value, prenom:prenom.value, email:email.value, telephone:telephone.value, membre:membre.checked };
+  try{
+    const res=await fetch(SCRIPT_URL,{method:"POST", body:JSON.stringify(data)});
+    const text=await res.text();
+    if(text==="FULL") message.innerHTML="<div class='error'>Complet ❌</div>";
+    else if(text==="DUPLICATE") message.innerHTML="<div class='error'>Email déjà inscrit ⚠️</div>";
+    else{
+      document.getElementById("form").style.display="none";
+      message.innerHTML=`<div class="success-box"><div class="checkmark"></div><h3>Inscription validée</h3><p>Un email de confirmation a été envoyé 📩</p></div>`;
+      updateCounter();
+    }
+  }catch(err){ message.innerHTML="<div class='error'>Erreur réseau ❌</div>"; }
+  isSubmitting=false; button.disabled=false; button.innerText="S'inscrire";
+});
+
+// 🔖 Synchronisation titre + description depuis la feuille config
+async function updateFormConfig() {
+  try {
+    const res = await fetch(SCRIPT_URL+"?action=getConfig");
+    const config = await res.json();
+
+    // Utiliser les clés en minuscules
+    document.getElementById("formTitle").innerText = config.titre || "Inscription";
+    document.querySelector(".description").innerText = config.description || "";
+  } catch(err) {
+    console.error("Impossible de récupérer la config :", err);
+  }
+}
+updateFormConfig();
+</script>
+</body>
+</html>
